@@ -1,9 +1,9 @@
 ## Quaternion Math for Calcit
 
-### 候选 0.2.33 / Calcit 0.57.0
+### 候选 0.2.34 / Calcit 0.58.0
 
-升级时同时安装正式 Calcit CLI 和 `@calcit/procs` 0.57.0，重新生成 JS。数学实现和公开类型可沿用。
-已发布的 0.2.32 tag 配对 Calcit 0.53.0，0.2.31 tag 配对 Calcit 0.52.0，0.2.30 tag 配对 Calcit 0.51.0，0.2.29 tag 配对 Calcit 0.47.1，0.2.28 tag 配对 Calcit 0.46.0，0.2.27 tag 配对 Calcit 0.45.1，0.2.26 配对 Calcit 0.44.0；按所选 tag 使用对应工具链。
+升级时同时安装正式 Calcit CLI 和 `@calcit/procs` 0.58.0，重新生成 JS。数学实现和公开类型可沿用。
+已发布的 0.2.33 tag 配对 Calcit 0.57.0，0.2.32 tag 配对 Calcit 0.53.0，0.2.31 tag 配对 Calcit 0.52.0，0.2.30 tag 配对 Calcit 0.51.0，0.2.29 tag 配对 Calcit 0.47.1，0.2.28 tag 配对 Calcit 0.46.0，0.2.27 tag 配对 Calcit 0.45.1，0.2.26 配对 Calcit 0.44.0；按所选 tag 使用对应工具链。
 
 ### 历史 0.2.24 / Calcit 0.38.0
 
