@@ -206,7 +206,7 @@
           :code $ quote $ defn q-to-js (self)
             match self $
               :quaternion s x y z
-              js-array x y z s
+              calcit.js/js-array x y z s
           :examples $ []
           :schema $ quote $ Fn Quaternion (-> JsObject) (:features :js-ffi)
         'q-to-v3 $ %{} 'CodeEntry (:doc |)
