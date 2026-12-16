@@ -53,14 +53,23 @@
           :examples $ []
           :schema $ quote EnumDef
         'c* $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn c* (& xs)
-            .foldl xs (complex 1 0) &c*
+          :code $ quote $ defmacro c* (& xs)
+            if (.empty? xs)
+              quasiquote $ quaternion.complex/complex 1 0
+              .foldl (.rest xs)
+                .unwrap $ .first xs
+                fn (acc x)
+                  quasiquote $ quaternion.complex/&c* ~acc ~x
           :examples $ []
-          :schema $ quote $ Fn (& Complex) (-> Complex)
+          :schema $ quote $ Macro (& Syntax)
+            -> $ Expr Complex
         'c+ $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn c+ (x & xs) (.foldl xs x &c+)
+          :code $ quote $ defmacro c+ (x & xs)
+            .foldl xs x $ fn (acc y)
+              quasiquote $ quaternion.complex/&c+ ~acc ~y
           :examples $ []
-          :schema $ quote $ Fn Complex (& Complex) (-> Complex)
+          :schema $ quote $ Macro Syntax (& Syntax)
+            -> $ Expr Complex
         'c-conjugate $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn c-conjugate (a)
             match a $
@@ -145,14 +154,23 @@
           :examples $ []
           :schema $ quote EnumDef
         'q+ $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn q+ (& xs)
-            .foldl xs (quaternion 0 0 0 0) &q+
+          :code $ quote $ defmacro q+ (& xs)
+            if (.empty? xs)
+              quasiquote $ quaternion.core/quaternion 0 0 0 0
+              .foldl (.rest xs)
+                .unwrap $ .first xs
+                fn (acc y)
+                  quasiquote $ quaternion.core/&q+ ~acc ~y
           :examples $ []
-          :schema $ quote $ Fn (& Quaternion) (-> Quaternion)
+          :schema $ quote $ Macro (& Syntax)
+            -> $ Expr Quaternion
         'q- $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn q- (x & xs) (.foldl xs x &q-)
+          :code $ quote $ defmacro q- (x & xs)
+            .foldl xs x $ fn (acc y)
+              quasiquote $ quaternion.core/&q- ~acc ~y
           :examples $ []
-          :schema $ quote $ Fn Quaternion (& Quaternion) (-> Quaternion)
+          :schema $ quote $ Macro Syntax (& Syntax)
+            -> $ Expr Quaternion
         'q-conjugate $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn q-conjugate (a)
             match a $
@@ -346,14 +364,23 @@
           :examples $ []
           :schema $ quote EnumDef
         'v+ $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn v+ (& xs)
-            .foldl xs (v3 0 0 0) &v+
+          :code $ quote $ defmacro v+ (& xs)
+            if (.empty? xs)
+              quasiquote $ quaternion.vector/v3 0 0 0
+              .foldl (.rest xs)
+                .unwrap $ .first xs
+                fn (acc y)
+                  quasiquote $ quaternion.vector/&v+ ~acc ~y
           :examples $ []
-          :schema $ quote $ Fn (& V3) (-> V3)
+          :schema $ quote $ Macro (& Syntax)
+            -> $ Expr V3
         'v- $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn v- (x & xs) (.foldl xs x &v-)
+          :code $ quote $ defmacro v- (x & xs)
+            .foldl xs x $ fn (acc y)
+              quasiquote $ quaternion.vector/&v- ~acc ~y
           :examples $ []
-          :schema $ quote $ Fn V3 (& V3) (-> V3)
+          :schema $ quote $ Macro Syntax (& Syntax)
+            -> $ Expr V3
         'v-cross $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn v-cross (v1 v2)
             match v1 $
