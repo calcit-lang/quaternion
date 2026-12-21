@@ -2,6 +2,6 @@
   "version": "0.2.47",
   "packageManager": "yarn@4.18.0",
   "dependencies": {
-    "@calcit/procs": "0.69.5"
+    "@calcit/procs": "0.70.0"
   }
 }

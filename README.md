@@ -57,8 +57,10 @@ Vector under `quaternion.vector`:
 - `v-scale`
 - `v-cross`
 - `v-dot`
-- `v-normalize`
-- `v-reflect`
+- `v-normalize` (`:io`, logs on zero length)
+- `try-v-normalize` (pure, returns `Option V3`: `Some unit-v` for positive finite length, `None` for zero, `NaN`, or `Infinity`)
+- `v-reflect` (`:io`)
+- `try-v-reflect` (pure, returns `Option V3`: `Some reflected` for positive finite base length, `None` for zero, `NaN`, or `Infinity`)
 - `v3` the constructor
 
 Quaternion math under `quaternion.core`:
@@ -121,11 +123,10 @@ calcit js
 node main.mjs
 ```
 
-The default entry runs the mathematical assertions on both backends. The
+The default entry runs the mathematical assertions on both backends, and `calcit test --require-match` runs definition-attached tests (including `try-v-normalize` and `try-v-reflect`). The
 `test` entry is intentionally a failing assertion probe, not the positive test
 suite: CI requires it to fail with the expected message on native and JavaScript.
-There are no definition-attached tests; an empty `calcit test` report is not a
-substitute for running the default entry. The legacy quality baseline was all
+The legacy quality baseline was all
 zero and has been retired in favor of strict entry checks, check-only checks of
 the three listed namespaces, and the native/JavaScript runtime assertions.
 CI also directly enforces the existing zero-debt/full-coverage/no-deprecated-call

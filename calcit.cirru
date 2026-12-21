@@ -330,6 +330,21 @@
               v+ (v3 1 2 3) (v3 4 5 6) (v3 7 8 9)
             is $ = (sqrt 14)
               v-length $ v3 1 2 3
+            is $ =
+              Some $ v3 0 1 0
+              try-v-normalize $ v3 0 4 0
+            is $ =
+              Some $ v3 0 0 -1
+              try-v-normalize $ v3 0 0 -8
+            is $ = None $ try-v-normalize (v3 0 0 0)
+            is $ = None $ try-v-normalize
+              v3 (&/ 0 0) 1 0
+            is $ = None $ try-v-normalize
+              v3 (&/ 1 0) 0 0
+            is $ =
+              Some $ v3 1 -1 0
+              try-v-reflect (v3 1 1 0) (v3 2 0 0)
+            is $ = None $ try-v-reflect (v3 1 1 0) (v3 0 0 0)
           :examples $ []
           :schema $ quote $ Fn (-> Unit)
       :ns $ %{} 'NsEntry (:doc |)
@@ -337,7 +352,7 @@
           :require
             calcit.test :refer $ is
             quaternion.core :refer $ &q* quaternion q+ q-to-v3 q-from-v3
-            quaternion.vector :refer $ v-scale v3 v+ v-dot v-cross v-length
+            quaternion.vector :refer $ v-scale v3 v+ v-dot v-cross v-length try-v-normalize try-v-reflect
             quaternion.complex :refer $ c+ c* &c* c-scale c-conjugate complex
     'quaternion.vector $ %{} 'FileEntry
       :defs $ {}
@@ -363,6 +378,76 @@
           :code $ quote $ defenum V3 (:v3 Number Number Number)
           :examples $ []
           :schema $ quote EnumDef
+        'try-v-normalize $ %{} 'CodeEntry
+          :doc "|Pure checked vector normalization without IO side effects. Returns (Some unit-v) when the vector has a positive finite length, or None for zero-length, NaN, or Infinity inputs."
+          :code $ quote $ defn try-v-normalize (v)
+            let
+                length $ v-length v
+              if
+                and (&> length 0)
+                  &< length $ &/ 1 0
+                Some $ v-scale v $ &/ 1 length
+                , None
+          :examples $ []
+          :schema $ quote $ Fn V3
+            -> $ Option V3
+          :tests $ []
+            %{} 'TestEntry (:name |normalizes-nonzero-vector)
+              :code $ quote $ do
+                assert=
+                  Some $ v3 0 1 0
+                  try-v-normalize $ v3 0 4 0
+                assert=
+                  Some $ v3 0 0 -1
+                  try-v-normalize $ v3 0 0 -8
+                match
+                  try-v-normalize $ v3 3 4 0
+                  (:none) (raise "|expected Some for nonzero vector")
+                  (:some unit-v)
+                    match unit-v $
+                      :v3 x y z
+                      do
+                        assert= true $ &<
+                          abs $ &- x 0.6
+                          , 1e-12
+                        assert= true $ &<
+                          abs $ &- y 0.8
+                          , 1e-12
+                        assert= 0 z
+            %{} 'TestEntry (:name |returns-none-for-zero-vector)
+              :code $ quote $ assert= None
+                try-v-normalize $ v3 0 0 0
+            %{} 'TestEntry (:name |returns-none-for-nan-and-infinity)
+              :code $ quote $ do
+                assert= None $ try-v-normalize $ v3 (&/ 0 0) 1 0
+                assert= None $ try-v-normalize $ v3 (&/ 1 0) 0 0
+                assert= None $ try-v-normalize $ v3 1e308 1e308 0
+        'try-v-reflect $ %{} 'CodeEntry
+          :doc "|Pure checked vector reflection without IO side effects. Returns (Some reflected) when base has a positive finite length, or None for zero-length, NaN, or Infinity base vectors."
+          :code $ quote $ defn try-v-reflect (a base)
+            match (try-v-normalize base)
+              (:none) None
+              (:some base0)
+                let
+                    l $ v-dot a base0
+                    a-shadow $ v-scale base0 l
+                    b $ &v- a a-shadow
+                  Some $ &v- a-shadow b
+          :examples $ []
+          :schema $ quote $ Fn V3 V3
+            -> $ Option V3
+          :tests $ []
+            %{} 'TestEntry (:name |reflects-across-nonzero-base)
+              :code $ quote $ assert=
+                Some $ v3 1 -1 0
+                try-v-reflect (v3 1 1 0) (v3 2 0 0)
+            %{} 'TestEntry (:name |returns-none-for-zero-base)
+              :code $ quote $ do
+                assert= None $ try-v-reflect (v3 1 1 0) (v3 0 0 0)
+                assert= None $ try-v-reflect (v3 1 1 0)
+                  v3 (&/ 0 0) 1 0
+                assert= None $ try-v-reflect (v3 1 1 0)
+                  v3 (&/ 1 0) 0 0
         'v+ $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defmacro v+ (& xs)
             if (.empty? xs)
@@ -413,7 +498,8 @@
                 &+ $ &* z z
           :examples $ []
           :schema $ quote $ Fn V3 (-> Number)
-        'v-normalize $ %{} 'CodeEntry (:doc |)
+        'v-normalize $ %{} 'CodeEntry
+          :doc "|Normalize a 3D vector. Logs to stderr (:io) when length is 0 and returns v-scale v (&/ 1 length) (yielding NaN components for zero, NaN, or Infinity inputs). For pure checked normalization without :io, use try-v-normalize."
           :code $ quote $ defn v-normalize (v)
             match v $
               :v3 x y z
