@@ -1,9 +1,8 @@
 ## Quaternion Math for Calcit
 
-### Calcit 0.62.0-alpha.4 / 使用者影响
+### Calcit 0.74.4 / 使用者影响
 
-候选模块 0.2.39 配对预发布 Calcit CLI 和 `@calcit/procs` 0.62.0-alpha.4，尚未发布；升级后须重新生成 JS。数学实现和公开类型可沿用，`q-to-js` 仍返回 `[x, y, z, w]` 的 JavaScript Array。已发布的 0.2.38 tag 配对 Calcit 0.61.0。
-已发布的 0.2.37 tag 配对 Calcit 0.60.1，0.2.36 tag 配对 Calcit 0.58.2，0.2.35 tag 配对 Calcit 0.58.1，0.2.33 tag 配对 Calcit 0.57.0，0.2.32 tag 配对 Calcit 0.53.0，0.2.31 tag 配对 Calcit 0.52.0，0.2.30 tag 配对 Calcit 0.51.0，0.2.29 tag 配对 Calcit 0.47.1，0.2.28 tag 配对 Calcit 0.46.0，0.2.27 tag 配对 Calcit 0.45.1，0.2.26 配对 Calcit 0.44.0；按所选 tag 使用对应工具链。
+当前源码已验证配对正式 Calcit CLI 和 `@calcit/procs` **0.74.4**，支持 Native + JavaScript + WASM/WASI Static Core：纯数学命名空间（`quaternion.complex`、`quaternion.vector` 及 `quaternion.core` 纯数学函数）与全部测试通过 `--static-core` 校验，7 项定义附加测试全部通过 `calcit test --backend native,js,wasm --require-match`（覆盖复数、向量与四元数运算）。数学实现和公开类型可沿用，`quaternion.core/q-to-js` 保留为 JS-FFI 边界函数，仍返回 `[x, y, z, w]` 的 JavaScript Array。升级后须重新生成 JS；已发布的 0.2.47 tag 配对 Calcit 0.66.0。
 
 ### 历史 0.2.24 / Calcit 0.38.0
 
@@ -101,7 +100,7 @@ match q $
 0.2.15 已发布标签仍保持 alpha.5 配对的原内容，不覆盖旧 tag；本轮源码清理不覆盖
 已发布的 0.2.16 标签，也不单独抢先发版。仍使用 Calcit 0.30.0 的消费者保留模块 0.2.14。
 
-Current source pairs the compiler and `@calcit/procs` at formal 0.46.0. Linux CI verifies
+Current source pairs the compiler and `@calcit/procs` at formal 0.74.4 with verified Native + JavaScript + WASM/WASI Static Core support. Linux CI verifies
 the paired toolchain; it is not an all-platform runtime guarantee. Use Node 24
 and Yarn 4.18.0 with the node-modules linker.
 
@@ -111,13 +110,16 @@ yarn install --immutable
 caps verify --toolchain
 calcit edit format
 git diff --exit-code --quiet -- calcit.cirru
-calcit --check-only --all-defs
-calcit --entry test --check-only
+calcit --check-only --all-defs --include-tests
+calcit --check-only --include-tests --static-core
+calcit --entry test --check-only --static-core
+calcit --check-only --ns quaternion.complex --ns quaternion.vector --static-core --summary-only
 calcit --check-only --ns quaternion.complex --ns quaternion.vector --ns quaternion.core --summary-only
 calcit fix --workflow strict --verify
 calcit analyze weak-types --summary-only --format json | jq -e '.data.summary.hits == 0'
 calcit analyze weak-types --only coverage --coverage-level none,partial --summary-only --format json | jq -e '.data.summary.definitions == 0'
 calcit analyze weak-types --only deprecated-call --summary-only --format json | jq -e '.data.summary.calls == 0'
+calcit test --backend native,js,wasm --require-match
 calcit
 calcit js
 node main.mjs

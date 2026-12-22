@@ -63,6 +63,18 @@
           :examples $ []
           :schema $ quote $ Macro (& Syntax)
             -> $ Expr Complex
+          :tests $ [] $ %{} 'TestEntry (:name |complex-arithmetic)
+            :code $ quote $ do
+              assert= (complex 2 -3)
+                c-conjugate $ complex 2 3
+              assert= (complex 9 12)
+                c+ (complex 1 2) (complex 3 4) (complex 5 6)
+              assert= (complex -7 22)
+                c* (complex 2 3) (complex 4 5)
+              assert= (complex -85 20)
+                c* (complex 1 2) (complex 3 4) (complex 5 6)
+              assert= (complex 3 6)
+                c-scale (complex 1 2) 3
         'c+ $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defmacro c+ (x & xs)
             .foldl xs x $ fn (acc y)
@@ -164,6 +176,16 @@
           :examples $ []
           :schema $ quote $ Macro (& Syntax)
             -> $ Expr Quaternion
+          :tests $ [] $ %{} 'TestEntry (:name |quaternion-arithmetic)
+            :code $ quote $ do
+              assert= (quaternion 4 6 8 10)
+                q+ (quaternion 0 1 2 3) (quaternion 4 5 6 7)
+              assert= (quaternion 6 6 6 6)
+                q+ (quaternion 1 1 1 1) (quaternion 2 2 2 2) (quaternion 3 3 3 3)
+              assert= (quaternion -60 12 30 24)
+                &q* (quaternion 1 2 3 4) (quaternion 5 6 7 8)
+              assert= (quaternion 0 6 8 10)
+                q-from-v3 $ v3 6 8 10
         'q- $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defmacro q- (x & xs)
             .foldl xs x $ fn (acc y)
@@ -246,7 +268,8 @@
     'quaternion.test $ %{} 'FileEntry
       :defs $ {}
         'assertion-failure-probe! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn assertion-failure-probe! () (is false)
+          :code $ quote $ defn assertion-failure-probe! ()
+            if false &unit $ do (eprintln "|Failed assertion: false") (raise "|Expected-truthy-expression: false")
           :examples $ []
           :schema $ quote $ Fn (-> Unit)
         'main! $ %{} 'CodeEntry (:doc |)
@@ -262,95 +285,89 @@
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io)
         'test-add $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn test-add () "|multiply quaternion"
-            is $ = (quaternion -60 12 30 24)
+          :code $ quote $ defn test-add ()
+            assert= (quaternion -60 12 30 24)
               &q* (quaternion 1 2 3 4) (quaternion 5 6 7 8)
-            , "|add complex"
-              is $ = (complex 9 12)
-                c+ (complex 1 2) (complex 3 4) (complex 5 6)
-              is $ = (complex 4 6)
-                c+ (complex 1 2) (complex 3 4)
+            assert= (complex 9 12)
+              c+ (complex 1 2) (complex 3 4) (complex 5 6)
+            assert= (complex 4 6)
+              c+ (complex 1 2) (complex 3 4)
           :examples $ []
           :schema $ quote $ Fn (-> Unit)
         'test-complex $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn test-complex () "|trying complex values"
-            is $ = (complex 2 -3)
+          :code $ quote $ defn test-complex ()
+            assert= (complex 2 -3)
               c-conjugate $ complex 2 3
-            is $ = (complex -7 22)
+            assert= (complex -7 22)
               c* (complex 2 3) (complex 4 5)
-            is $ = (complex -5 10)
+            assert= (complex -5 10)
               c* (complex 1 2) (complex 3 4)
-            is $ = (complex -85 20)
+            assert= (complex -85 20)
               c* (complex 1 2) (complex 3 4) (complex 5 6)
           :examples $ []
           :schema $ quote $ Fn (-> Unit)
         'test-multiply $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn test-multiply () "|multiply complex"
-            is $ = (complex -5 10)
+          :code $ quote $ defn test-multiply ()
+            assert= (complex -5 10)
               &c* (complex 1 2) (complex 3 4)
-            is $ = (complex -5 10)
+            assert= (complex -5 10)
               c* (complex 1 2) (complex 3 4)
-            is $ = (complex -85 20)
+            assert= (complex -85 20)
               c* (complex 1 2) (complex 3 4) (complex 5 6)
           :examples $ []
           :schema $ quote $ Fn (-> Unit)
         'test-quaternion $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn test-quaternion () "|quaternion demos"
-            is $ = (quaternion 4 6 8 10)
+          :code $ quote $ defn test-quaternion ()
+            assert= (quaternion 4 6 8 10)
               q+ (quaternion 0 1 2 3) (quaternion 4 5 6 7)
-            , "|v3 to quaternion"
-              is $ = (v3 6 8 10)
-                q-to-v3 $ quaternion 4 6 8 10
-              let
-                  converted $ q-from-v3 $ v3 6 8 10
-                is $ = converted $ quaternion 0 6 8 10
-              , "|add multiple q"
-                is $ = (quaternion 6 6 6 6)
-                  q+ (quaternion 1 1 1 1) (quaternion 2 2 2 2) (quaternion 3 3 3 3)
+            assert= (v3 6 8 10)
+              q-to-v3 $ quaternion 4 6 8 10
+            let
+                converted $ q-from-v3 $ v3 6 8 10
+              assert= converted $ quaternion 0 6 8 10
+            assert= (quaternion 6 6 6 6)
+              q+ (quaternion 1 1 1 1) (quaternion 2 2 2 2) (quaternion 3 3 3 3)
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io)
         'test-v-scale $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn test-v-scale () |v-scale
-            is $ =
+          :code $ quote $ defn test-v-scale ()
+            assert=
               v-scale (v3 1 2 3) 4
               v3 4 8 12
-            is $ =
+            assert=
               c-scale (complex 1 2) 3
               complex 3 6
           :examples $ []
           :schema $ quote $ Fn (-> Unit)
         'test-v3 $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn test-v3 () "|trying v3 values"
-            is $ = (v3 5 7 9)
+          :code $ quote $ defn test-v3 ()
+            assert= (v3 5 7 9)
               v+ (v3 1 2 3) (v3 4 5 6)
-            is $ = 0 $ v-dot (v3 0 1 0) (v3 1 0 0)
-            is $ = (v3 0 0 -1)
+            assert= 0 $ v-dot (v3 0 1 0) (v3 1 0 0)
+            assert= (v3 0 0 -1)
               v-cross (v3 0 1 0) (v3 1 0 0)
-            is $ = (v3 12 15 18)
+            assert= (v3 12 15 18)
               v+ (v3 1 2 3) (v3 4 5 6) (v3 7 8 9)
-            is $ = (sqrt 14)
+            assert= (sqrt 14)
               v-length $ v3 1 2 3
-            is $ =
+            assert=
               Some $ v3 0 1 0
               try-v-normalize $ v3 0 4 0
-            is $ =
+            assert=
               Some $ v3 0 0 -1
               try-v-normalize $ v3 0 0 -8
-            is $ = None $ try-v-normalize (v3 0 0 0)
-            is $ = None $ try-v-normalize
-              v3 (&/ 0 0) 1 0
-            is $ = None $ try-v-normalize
-              v3 (&/ 1 0) 0 0
-            is $ =
+            assert= None $ try-v-normalize $ v3 0 0 0
+            assert= None $ try-v-normalize $ v3 (&/ 0 0) 1 0
+            assert= None $ try-v-normalize $ v3 (&/ 1 0) 0 0
+            assert=
               Some $ v3 1 -1 0
               try-v-reflect (v3 1 1 0) (v3 2 0 0)
-            is $ = None $ try-v-reflect (v3 1 1 0) (v3 0 0 0)
+            assert= None $ try-v-reflect (v3 1 1 0) (v3 0 0 0)
           :examples $ []
           :schema $ quote $ Fn (-> Unit)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns quaternion.test
           :require
-            calcit.test :refer $ is
             quaternion.core :refer $ &q* quaternion q+ q-to-v3 q-from-v3
             quaternion.vector :refer $ v-scale v3 v+ v-dot v-cross v-length try-v-normalize try-v-reflect
             quaternion.complex :refer $ c+ c* &c* c-scale c-conjugate complex
