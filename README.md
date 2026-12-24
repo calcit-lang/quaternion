@@ -1,6 +1,6 @@
 ## Quaternion Math for Calcit
 
-在线浏览源码：[Calcit Viewer](https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/quaternion)。
+在线浏览源码：<a href="https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/quaternion" target="_blank" rel="noopener noreferrer">Calcit Viewer</a>。
 
 ### Calcit 0.74.4 / 使用者影响
 
