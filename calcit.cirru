@@ -3,12 +3,11 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |quaternion
   :entries $ {}
-    :default $ {} (:init-fn 'quaternion.test/main!) (:mode :native) (:reload-fn 'quaternion.test/reload!) (:target :native)
+    :default $ {} (:init-fn 'quaternion.test/main!) (:reload-fn 'quaternion.test/reload!) (:target :native)
       :modules $ []
     :test $ {}
       :description "|Deliberate assertion-failure exit-status probe only"
       :init-fn 'quaternion.test/assertion-failure-probe!
-      :mode :native
       :reload-fn 'quaternion.test/assertion-failure-probe!
       :target :native
       :modules $ []

@@ -1,5 +1,7 @@
 ## Quaternion Math for Calcit
 
+在线浏览源码：[Calcit Viewer](https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/quaternion)。
+
 ### Calcit 0.74.4 / 使用者影响
 
 当前源码已验证配对正式 Calcit CLI 和 `@calcit/procs` **0.74.4**，支持 Native + JavaScript + WASM/WASI Static Core：纯数学命名空间（`quaternion.complex`、`quaternion.vector` 及 `quaternion.core` 纯数学函数）与全部测试通过 `--static-core` 校验，7 项定义附加测试全部通过 `calcit test --backend native,js,wasm --require-match`（覆盖复数、向量与四元数运算）。数学实现和公开类型可沿用，`quaternion.core/q-to-js` 保留为 JS-FFI 边界函数，仍返回 `[x, y, z, w]` 的 JavaScript Array。升级后须重新生成 JS；已发布的 0.2.47 tag 配对 Calcit 0.66.0。
