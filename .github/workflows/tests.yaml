@@ -10,87 +10,93 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  check:
+    uses: calcit-lang/setup-calcit/.github/workflows/check-module.yml@v1.6.1
+    with:
+      entries: default
+      check-tests: true
+      check-docs: true
+
+  verify-backends:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-    - uses: actions/checkout@v7.0.1
-      with:
-        persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
-    - uses: actions/setup-node@v6.5.0
-      with:
-        node-version: 24
-        package-manager-cache: false
+      - uses: actions/setup-node@v6.5.0
+        with:
+          node-version: 24
+          package-manager-cache: false
 
-    - run: corepack enable && corepack prepare yarn@4.18.0 --activate
-    - id: calcit
-      uses: calcit-lang/setup-calcit@v1.6.1
-      with:
-        tools: calcit,caps
-        deps-file: deps.cirru
+      - name: Enable Corepack
+        run: corepack enable && corepack prepare yarn@4.18.0 --activate
 
-    - name: Install strict dependencies
-      run: |
-        caps --strict --ci
-        yarn install --immutable
-        caps verify --toolchain
+      - id: calcit
+        uses: calcit-lang/setup-calcit@v1.6.1
+        with:
+          tools: calcit,caps
+          deps-file: deps.cirru
 
-    - name: Verify canonical Snapshot
-      run: calcit calcit.cirru edit format && git diff --exit-code --quiet -- calcit.cirru
+      - name: Install strict dependencies
+        run: |
+          set -euo pipefail
+          caps --strict --ci
+          yarn install --immutable
+          caps verify --toolchain
 
-    - name: Check Calcit and static quality
-      run: |
-        set -euo pipefail
-        calcit calcit.cirru --check-only --all-defs --include-tests
-        calcit calcit.cirru --check-only --include-tests --static-core
-        calcit calcit.cirru --entry test --check-only --static-core
-        calcit calcit.cirru --check-only --ns quaternion.complex --ns quaternion.vector --static-core --summary-only
-        calcit calcit.cirru --check-only --ns quaternion.complex --ns quaternion.vector --ns quaternion.core --summary-only
-        calcit calcit.cirru fix --workflow strict --verify --format json | jq -e 'if .data.workflow.status == "passed" and .diagnostics == [] then true else ., false end'
-        calcit calcit.cirru analyze weak-types --only schema-dynamic,unresolved-type-slot,code-dynamic,code-nil,unsafe-coerce,data-dynamic --summary-only --format json | jq -e '.data.summary.hits == 0'
-        calcit calcit.cirru analyze weak-types --only coverage --coverage-level none,partial --summary-only --format json | jq -e '.data.summary.definitions == 0'
-        calcit calcit.cirru analyze weak-types --only deprecated-call --summary-only --format json | jq -e '.data.summary.calls == 0'
+      - name: Check Calcit and static quality
+        run: |
+          set -euo pipefail
+          calcit calcit.cirru --check-only --all-defs --include-tests
+          calcit calcit.cirru --check-only --include-tests --static-core
+          calcit calcit.cirru --entry test --check-only --static-core
+          calcit calcit.cirru --check-only --ns quaternion.complex --ns quaternion.vector --static-core --summary-only
+          calcit calcit.cirru --check-only --ns quaternion.complex --ns quaternion.vector --ns quaternion.core --summary-only
+          calcit calcit.cirru fix --workflow strict --verify --format json | jq -e 'if .data.workflow.status == "passed" and .diagnostics == [] then true else ., false end'
+          calcit calcit.cirru analyze weak-types --only schema-dynamic,unresolved-type-slot,code-dynamic,code-nil,unsafe-coerce,data-dynamic --summary-only --format json | jq -e '.data.summary.hits == 0'
+          calcit calcit.cirru analyze weak-types --only coverage --coverage-level none,partial --summary-only --format json | jq -e '.data.summary.definitions == 0'
+          calcit calcit.cirru analyze weak-types --only deprecated-call --summary-only --format json | jq -e '.data.summary.calls == 0'
 
-    - name: Test native, JavaScript, and WASM backends
-      run: |
-        calcit calcit.cirru test --backend native,js,wasm --require-match
-        calcit calcit.cirru
+      - name: Test JavaScript backend
+        run: |
+          set -euo pipefail
+          calcit calcit.cirru js
+          node ./main.mjs
 
-    - name: Test JavaScript backend
-      run: |
-        calcit calcit.cirru js
-        node ./main.mjs
+      - name: Replay definition tests on native, JavaScript, and WASM
+        run: |
+          set -euo pipefail
+          calcit calcit.cirru test --backend native,js,wasm --require-match
+          calcit calcit.cirru test --entry default --backend native,js,wasm --require-match
 
-    - name: Replay definition tests on native, JavaScript, and WASM
-      run: calcit calcit.cirru test --entry default --backend native,js,wasm --require-match
+      - name: Verify assertion failures exit non-zero across backends
+        shell: bash
+        run: |
+          mkdir -p .calcit
+          probe_dir="$(mktemp -d .calcit/assertion-probe.XXXXXX)"
+          trap 'rm -rf "$probe_dir"' EXIT
 
-    - name: Verify assertion failures exit non-zero across backends
-      shell: bash
-      run: |
-        mkdir -p .calcit
-        probe_dir="$(mktemp -d .calcit/assertion-probe.XXXXXX)"
-        trap 'rm -rf "$probe_dir"' EXIT
+          set +e
+          timeout 10s calcit calcit.cirru --entry test >"$probe_dir/native.log" 2>&1
+          native_status=$?
+          set -e
+          cat "$probe_dir/native.log"
+          if [ "$native_status" -eq 0 ] || [ "$native_status" -eq 124 ]; then
+            echo "native assertion probe returned unexpected status: $native_status" >&2
+            exit 1
+          fi
+          grep -q 'Expected-truthy-expression: false' "$probe_dir/native.log"
 
-        set +e
-        timeout 10s calcit calcit.cirru --entry test >"$probe_dir/native.log" 2>&1
-        native_status=$?
-        set -e
-        cat "$probe_dir/native.log"
-        if [ "$native_status" -eq 0 ] || [ "$native_status" -eq 124 ]; then
-          echo "native assertion probe returned unexpected status: $native_status" >&2
-          exit 1
-        fi
-        grep -q 'Expected-truthy-expression: false' "$probe_dir/native.log"
-
-        calcit calcit.cirru --entry test js
-        set +e
-        timeout 10s node --input-type=module -e 'import { assertion_failure_probe_$x_ } from "./js-out/quaternion.test.mjs"; assertion_failure_probe_$x_()' >"$probe_dir/js.log" 2>&1
-        js_status=$?
-        set -e
-        cat "$probe_dir/js.log"
-        if [ "$js_status" -eq 0 ] || [ "$js_status" -eq 124 ]; then
-          echo "JavaScript assertion probe returned unexpected status: $js_status" >&2
-          exit 1
-        fi
-        grep -q 'Expected-truthy-expression: false' "$probe_dir/js.log"
+          calcit calcit.cirru --entry test js
+          set +e
+          timeout 10s node --input-type=module -e 'import { assertion_failure_probe_$x_ } from "./js-out/quaternion.test.mjs"; assertion_failure_probe_$x_()' >"$probe_dir/js.log" 2>&1
+          js_status=$?
+          set -e
+          cat "$probe_dir/js.log"
+          if [ "$js_status" -eq 0 ] || [ "$js_status" -eq 124 ]; then
+            echo "JavaScript assertion probe returned unexpected status: $js_status" >&2
+            exit 1
+          fi
+          grep -q 'Expected-truthy-expression: false' "$probe_dir/js.log"
